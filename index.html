@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050813">
+<title>Uma mensagem, mil sentimentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4ece0;--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050813;-webkit-text-size-adjust:100%}
+body{background:#050813;color:var(--ink);font-family:var(--sans);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+#story{position:relative;height:1000vh;height:1000svh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050813}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.62) 100%)}
+.bar{position:absolute;left:0;right:0;height:3.2vh;background:#000;pointer-events:none;z-index:5}
+.bar.t{top:0}.bar.b{bottom:0}
+.over{position:absolute;pointer-events:none}
+
+/* títulos e legendas */
+#title{left:0;right:0;top:28%;text-align:center;padding:0 6vw}
+#title h1{font:500 clamp(2.3rem,9vw,5rem)/1.02 var(--serif);letter-spacing:.01em;text-shadow:0 4px 40px rgba(0,0,0,.9)}
+#title p{margin-top:1.1rem;font:italic 500 clamp(1.05rem,3.4vw,1.5rem) var(--serif);color:#b9c6ee}
+#hint{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 7vh);text-align:center;font-size:.8rem;color:#9fb0e0;letter-spacing:.04em}
+#hint i{display:block;margin:.5rem auto 0;width:1px;height:34px;background:linear-gradient(#9fb0e0,transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.cap{left:0;right:0;margin:auto;width:min(680px,90vw);bottom:calc(env(safe-area-inset-bottom) + 8vh);padding:1.4rem 1.2rem;text-align:center;font:500 clamp(1.2rem,4.7vw,1.85rem)/1.42 var(--serif);text-shadow:0 2px 16px rgba(0,0,0,.9);background:linear-gradient(transparent,rgba(5,8,19,.62) 28%,rgba(5,8,19,.62) 72%,transparent)}
+
+/* notificação */
+#notif{left:0;right:0;margin:auto;top:calc(env(safe-area-inset-top) + 5vh);width:min(92vw,390px);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;background:rgba(34,36,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.55);font-family:var(--sans)}
+.ig{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7);position:relative}
+.ig::before{content:"";position:absolute;inset:9px;border:2.5px solid #fff;border-radius:9px}
+.ig::after{content:"";position:absolute;left:15px;top:15px;width:10px;height:10px;border:2.5px solid #fff;border-radius:50%}
+#notif .tx{flex:1;min-width:0;font-size:.82rem;line-height:1.35}
+#notif .top{display:flex;justify-content:space-between;color:#a9aebd;font-size:.72rem}
+#notif .who{position:relative;height:1.3em;font-weight:600;font-size:.95rem}
+#hid{letter-spacing:.25em;color:#c9cde0}
+#name{position:absolute;left:0;top:0;opacity:0;transform-origin:left center}
+#notif .msg{color:#eef0f8;font-size:.92rem}
+
+/* chat */
+#chat{right:5vw;top:15vh;width:min(300px,82vw);border-radius:22px;background:rgba(14,16,28,.78);padding:12px;box-shadow:0 14px 50px rgba(0,0,0,.5)}
+#chat .hd{display:flex;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:.9rem;font-weight:600}
+#chat .hd small{display:block;font-weight:400;color:#8f97b8;font-size:.7rem}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7);display:grid;place-items:center;font-size:.85rem}
+.box{height:178px;overflow:hidden;margin-top:6px}
+.msgs{display:flex;flex-direction:column}
+.bub{max-width:80%;padding:8px 12px;border-radius:18px;font-size:.88rem;line-height:1.3;margin:4px 0}
+.in{align-self:flex-start;background:#2a2e3d}
+.out{align-self:flex-end;background:linear-gradient(135deg,#6a5cff,#b04bd6)}
+@media (max-aspect-ratio:1/1){#chat{right:0;left:0;margin:auto;top:calc(env(safe-area-inset-top) + 6vh)}.box{height:150px}}
+
+#days{left:6vw;top:calc(env(safe-area-inset-top) + 8vh);font:italic 500 1.5rem var(--serif);color:#ffe2b8;text-shadow:0 2px 12px rgba(0,0,0,.8);opacity:0}
+#days b{font-style:normal;font-weight:600;font-size:2.1rem;margin-left:.25em}
+.fl{bottom:20vh;font-size:1.7rem;opacity:0}
+
+/* final */
+#final{inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 6vh) 7vw calc(env(safe-area-inset-bottom) + 6vh);text-align:center;background:radial-gradient(ellipse at 50% 62%,rgba(255,168,92,.2),rgba(32,13,6,.86) 75%);opacity:0}
+.ln{max-width:620px;margin:.55em auto;font:500 clamp(1.05rem,3.9vw,1.5rem)/1.45 var(--serif);text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.ln.em{font-size:clamp(1.5rem,6vw,2.4rem);margin-top:.9em;color:#ffd9a8}
+.ln.sign{font-style:italic;color:#ffcf9a;font-size:clamp(1.05rem,3.6vw,1.35rem)}
+
+/* controles */
+#music{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 12px);left:12px;border:1px solid rgba(255,255,255,.22);background:rgba(8,10,22,.55);color:var(--ink);font:500 .78rem var(--sans);padding:9px 14px;min-height:40px;border-radius:30px;cursor:pointer}
+#music[aria-pressed=true]{background:rgba(255,190,120,.25);border-color:rgba(255,200,140,.6)}
+#prog{position:fixed;z-index:20;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#6f8cff,#ffb36b);transform:scaleX(0);transform-origin:left}
+#dots{position:fixed;z-index:20;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+#dots button{width:26px;height:26px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+#dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);transition:transform .3s,background .3s}
+#dots button.on::after{background:#ffd29a;transform:scale(1.5)}
+button:focus-visible{outline:2px solid #ffd29a;outline-offset:2px}
+
+/* fallback sem JS/GSAP */
+.nojs #story{height:auto}.nojs .stage{position:static;height:auto;padding:12vh 0}
+.nojs .over{position:static;opacity:1!important;margin:2rem auto}.nojs #scene,.nojs .bar,.nojs #notif,.nojs #chat,.nojs .fl,.nojs #days,.nojs #hint{display:none}
+.nojs #final{position:static;padding:2rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<button id="music" aria-pressed="false">♪ música desligada</button>
+<nav id="dots" aria-label="Cenas"></nav>
+<noscript><style>#story{height:auto}.stage{position:static;height:auto}.over{position:static!important;opacity:1!important;margin:2rem auto}#scene,#notif,#chat,.fl,#days,#hint{display:none}</style></noscript>
+
+<main id="story">
+<div class="stage">
+<svg id="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d2b"/><stop offset="1" stop-color="#1f2f68"/></linearGradient>
+ <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78bfff"/><stop offset="1" stop-color="#ffe6bb"/></linearGradient>
+ <radialGradient id="gG"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".8"/><stop offset=".45" stop-color="#6a9bff" stop-opacity=".28"/><stop offset="1" stop-color="#3f6bd6" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gL"><stop offset="0" stop-color="#ffd596" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a52" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gBn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa4ff" stop-opacity=".34"/><stop offset="1" stop-color="#7fa4ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gBw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd596" stop-opacity=".5"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></linearGradient>
+ <clipPath id="win"><rect x="80" y="92" width="210" height="250"/></clipPath>
+</defs>
+<g id="cam">
+ <rect id="wall" x="-1500" y="-1000" width="3800" height="1470" fill="#17213f"/>
+ <rect id="floor" x="-1500" y="470" width="3800" height="1100" fill="#10172e"/>
+ <rect x="-1500" y="462" width="3800" height="10" fill="#000" opacity=".25"/>
+ <!-- janela -->
+ <g clip-path="url(#win)">
+  <rect x="80" y="92" width="210" height="250" fill="url(#gN)"/>
+  <rect id="skyD" x="80" y="92" width="210" height="250" fill="url(#gD)" opacity="0"/>
+  <rect id="skyW" x="80" y="92" width="210" height="250" fill="#ff8f55" opacity="0"/>
+  <g id="stars"></g>
+  <circle id="moon" r="20" fill="#eaf1ff"/>
+  <circle id="sun" r="25" fill="#fff0b0"/>
+  <path id="city" fill="#0a1126" d="M80 342V300h20v-20h22v30h18v-40h18v30h22v-15h25v30h20v-25h25v15h20v-10h20v47z"/>
+ </g>
+ <rect x="80" y="92" width="210" height="250" fill="none" stroke="#0a0f22" stroke-width="9"/>
+ <path d="M185 92v250M80 217h210" stroke="#0a0f22" stroke-width="6"/>
+ <rect x="60" y="82" width="250" height="14" fill="#0a0f22"/>
+ <path d="M62 96h34c4 90-10 190 0 260H62z" fill="#202b55" class="curt"/>
+ <path d="M294 96h-34c-4 90 10 190 0 260h34z" fill="#202b55" class="curt"/>
+ <polygon id="beam" points="90,342 285,342 600,470 140,470" fill="url(#gBn)" opacity=".55"/>
+ <polygon id="beamW" points="90,342 285,342 600,470 140,470" fill="url(#gBw)" opacity="0"/>
+ <!-- prateleira, pôster, tapete -->
+ <rect x="560" y="162" width="210" height="9" fill="#0d1328"/>
+ <rect x="575" y="120" width="14" height="42" fill="#3b5a9a"/><rect x="591" y="128" width="12" height="34" fill="#8a4a6a"/><rect x="605" y="116" width="16" height="46" fill="#4a7a7a"/><rect x="624" y="130" width="12" height="32" fill="#a07a3a"/>
+ <circle cx="728" cy="152" r="9" fill="#2d3c78"/><rect x="722" y="143" width="12" height="10" fill="#d9a35c"/>
+ <rect x="345" y="110" width="92" height="124" fill="#0f1733" stroke="#0a0f22" stroke-width="4"/>
+ <circle cx="391" cy="150" r="16" fill="#aebfee" opacity=".8"/><path d="M345 234l30-40 22 26 18-20 22 34z" fill="#26356b"/>
+ <ellipse class="rug" cx="520" cy="505" rx="230" ry="24" fill="#222d5a"/>
+ <!-- cama -->
+ <rect x="392" y="452" width="410" height="30" rx="4" fill="#161e40"/>
+ <rect x="400" y="408" width="400" height="48" rx="12" fill="#26356b"/>
+ <rect class="blanket" x="610" y="394" width="190" height="64" rx="18" fill="#2c3a73"/>
+ <ellipse cx="752" cy="388" rx="38" ry="15" fill="#3a4a88"/>
+ <rect x="776" y="320" width="26" height="150" rx="6" fill="#0d1430"/>
+ <!-- garoto -->
+ <g id="boy">
+  <line x1="500" y1="318" x2="498" y2="392" stroke="#3b4c86" class="hoodS" stroke-width="20" stroke-linecap="round" opacity=".7"/>
+  <rect x="428" y="384" width="140" height="36" rx="18" fill="#232b52"/>
+  <rect x="428" y="406" width="32" height="76" rx="15" fill="#232b52"/>
+  <rect x="410" y="478" width="56" height="17" rx="8" fill="#e8e2d6"/>
+  <rect id="torso" class="hood" x="485" y="290" width="76" height="120" rx="30" fill="#3b4c86"/>
+  <rect x="512" y="278" width="20" height="20" fill="#d9a285"/>
+  <g id="headBob"><g id="head">
+   <circle cx="522" cy="256" r="33" fill="#e3ae8e"/><circle cx="548" cy="260" r="6" fill="#d39a7c"/>
+   <path d="M487 258C484 222 508 214 526 216C548 218 558 238 553 262C546 242 532 236 518 238C504 240 492 246 487 258Z" fill="#2a2233"/>
+   <g id="eyes" fill="#1a1626"><circle cx="507" cy="257" r="2.8"/><circle cx="526" cy="257" r="2.8"/></g>
+   <path d="M498 262l-5 9h6" stroke="#c98d70" stroke-width="2" fill="none" stroke-linecap="round"/>
+   <path id="mouthS" d="M500 277Q508 272 516 277" stroke="#6b3f3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <path id="mouthH" d="M499 273Q508 285 518 273" stroke="#6b3f3a" stroke-width="2.4" fill="#fff" fill-opacity=".85" stroke-linecap="round" opacity="0"/>
+   <circle id="blush" cx="500" cy="268" r="6" fill="#f08a8a" opacity="0"/>
+  </g></g>
+  <g id="arm"><line x1="545" y1="310" x2="545" y2="388" class="hoodS" stroke="#3b4c86" stroke-width="22" stroke-linecap="round"/><circle cx="545" cy="392" r="11" fill="#e3ae8e"/></g>
+ </g>
+ <!-- iluminação -->
+ <rect id="night" x="-1500" y="-1000" width="3800" height="2600" fill="#040818" opacity=".55"/>
+ <rect id="warm" x="-1500" y="-1000" width="3800" height="2600" fill="#ff9d5c" opacity="0"/>
+ <circle id="lampG" cx="700" cy="150" r="170" fill="url(#gL)" opacity="0"/>
+ <g id="motes" opacity="0"></g>
+ <g id="phone"><circle id="glow" r="190" fill="url(#gG)" opacity="0"/><rect x="-13" y="-22" width="26" height="44" rx="5" fill="#0d1020" stroke="#262e50"/><rect id="phoneScreen" x="-11" y="-19" width="22" height="38" rx="3" fill="#070a16"/><ellipse id="thumb" cx="11" cy="12" rx="6.5" ry="9" fill="#d8a58c" opacity="0" transform="rotate(-18 11 12)"/></g>
+</g>
+</svg>
+<div class="vig"></div><div class="bar t"></div><div class="bar b"></div>
+
+<div id="title" class="over"><h1>Uma mensagem,<br>mil sentimentos</h1><p>uma história que começa em silêncio</p></div>
+<div id="hint" class="over">role devagar para começar<i></i></div>
+
+<p class="cap over" id="c1">Existem momentos em que os dias parecem iguais. As horas passam, mas alguma coisa dentro de nós parece ter perdido a cor.</p>
+<p class="cap over" id="c3">Era apenas uma mensagem. Mas, sem perceber, aquela conversa começou a fazer parte dos meus dias.</p>
+<p class="cap over" id="c4">Alguém queria saber como eu estava. Alguém demonstrava interesse. Alguém fazia questão de estar presente, mesmo estando do outro lado de uma tela.</p>
+<p class="cap over" id="c5">Nossa amizade nasceu pela internet. Não precisamos estar fisicamente próximos para construir algo que significa tanto.</p>
+
+<div id="notif" class="over" role="presentation"><div class="ig"></div><div class="tx"><div class="top"><span>Instagram</span><span>agora</span></div><div class="who"><span id="hid">••••••</span><span id="name">Mikael</span></div><div class="msg">Oi, tudo bem?</div></div></div>
+
+<div id="chat" class="over"><div class="hd"><div class="av">M</div><div>Mikael<small>ativo agora</small></div></div><div class="box"><div class="msgs">
+ <div class="bub in">Oi, tudo bem?</div><div class="bub out">Oi! Tudo sim 🙂</div><div class="bub in">Que bom! Como foi seu dia?</div><div class="bub out">Foi... melhor agora.</div>
+ <div class="bub in">Me conta tudo 😄</div><div class="bub out">Tenho muita coisa pra contar</div><div class="bub in">Tô aqui. Pode falar.</div><div class="bub out">Obrigado por estar aqui</div>
+</div></div></div>
+
+<div id="days" class="over">dia <b id="dnum">1</b></div>
+<span class="fl over" style="left:12%">💬</span><span class="fl over" style="left:78%">😄</span><span class="fl over" style="left:30%">✨</span><span class="fl over" style="left:62%">🌙</span><span class="fl over" style="left:48%">☀️</span><span class="fl over" style="left:86%">✨</span><span class="fl over" style="left:20%">😄</span><span class="fl over" style="left:70%">💬</span>
+
+<div id="final" class="over">
+ <p class="ln">Talvez você nunca tenha percebido o significado daquela primeira mensagem.</p>
+ <p class="ln">Você simplesmente escreveu: “Oi, tudo bem?”</p>
+ <p class="ln">Mas, para alguém que se sentia sozinho, aquilo significou muito mais.</p>
+ <p class="ln">Obrigado por chegar, por conversar, por demonstrar interesse e por fazer parte dos meus dias.</p>
+ <p class="ln">Nossa amizade pode ter começado pelo Instagram, mas isso não torna o que construímos menos verdadeiro.</p>
+ <p class="ln em">Obrigado por ter chegado, Mikael.</p>
+ <p class="ln sign">Com carinho, do seu amigo.</p>
+</div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+if(!window.gsap||!window.ScrollTrigger){document.documentElement.classList.add('nojs');return;}
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize:true});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PI=Math.PI, rnd=(a,b)=>a+Math.random()*(b-a), NS='http://www.w3.org/2000/svg';
+const mk=(p,a)=>{const e=document.createElementNS(NS,'circle');for(const k in a)e.setAttribute(k,a[k]);$(p).appendChild(e);return e};
+
+/* ---------- elementos gerados ---------- */
+const stars=[...Array(30)].map(()=>mk('#stars',{cx:rnd(90,280),cy:rnd(100,290),r:rnd(.7,1.7),fill:'#fff'}));
+const motes=[...Array(16)].map(()=>mk('#motes',{cx:rnd(120,780),cy:rnd(180,470),r:rnd(1.5,3.4),fill:'#ffd9a0',opacity:rnd(.25,.7)}));
+
+/* ---------- câmera, céu, braço ---------- */
+const C={x:400,y:300,z:1}, O={a:-PI/2}, B={r:-33}, D={n:1}, PH={x:590,y:395,r:84,sh:0};
+const setPhone=()=>$('#phone').setAttribute('transform',`translate(${PH.x+PH.sh} ${PH.y}) rotate(${PH.r})`);
+const cam=$('#cam');
+const applyCam=()=>cam.setAttribute('transform',`translate(400 300) scale(${C.z}) translate(${-C.x} ${-C.y})`);
+const lerpC=(a,b,t)=>{const A=[a,b].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));return'#'+A[0].map((v,i)=>Math.round(v+(A[1][i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function sky(){
+ const a=O.a,s=Math.sin(a),day=gsap.utils.clamp(0,1,s*2+.35);
+ gsap.set('#skyD',{opacity:day});gsap.set('#stars',{opacity:1-day});
+ gsap.set('#skyW',{opacity:Math.max(0,1-Math.abs(s)*2.6)*.75});
+ gsap.set('#sun',{x:185-130*Math.cos(a),y:300-190*s});
+ const m=a+PI;gsap.set('#moon',{x:185-130*Math.cos(m),y:300-190*Math.sin(m)});
+ $('#city').style.fill=lerpC('#0a1126','#5d6a9a',day);
+ gsap.set('#beam',{opacity:(1-day)*.55});gsap.set('#beamW',{opacity:day*.75});
+}
+const HX=r=>545-82*Math.sin(r*PI/180),HY=r=>310+82*Math.cos(r*PI/180);
+function follow(){const r=B.r,p=(r+33)/121;gsap.set('#arm',{rotation:r,svgOrigin:'545 310'});PH.x=HX(r)-11*p;PH.y=HY(r)+16-29*p;setPhone();}
+
+/* ---------- movimentos contínuos (não dependem da rolagem) ---------- */
+if(!RM){
+ gsap.to('#torso',{scaleY:1.025,svgOrigin:'523 408',duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+ gsap.to('#headBob',{y:2.2,duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+ gsap.timeline({repeat:-1,repeatDelay:3.4}).to('#eyes',{scaleY:.1,svgOrigin:'516 257',duration:.09,yoyo:true,repeat:1});
+ stars.forEach(s=>gsap.to(s,{opacity:rnd(.1,.5),duration:rnd(1,3),yoyo:true,repeat:-1,delay:rnd(0,2)}));
+ motes.forEach(m=>gsap.to(m,{y:-rnd(25,60),x:rnd(-25,25),duration:rnd(3,6),yoyo:true,repeat:-1,ease:'sine.inOut'}));
+ gsap.to('.curt',{x:1.5,duration:3.5,yoyo:true,repeat:-1,ease:'sine.inOut'});
+}
+
+/* ---------- timeline principal (0–100 = rolagem total) ---------- */
+const SCENES=[0,8,22,36,50,66,82];
+let tl,st;
+function build(){
+ st&&st.kill();tl&&tl.kill();
+ const P=innerHeight>innerWidth;
+ B.r=-33;O.a=-PI/2;D.n=1;
+ gsap.set('.cap',{opacity:0,y:24});gsap.set('.ln',{opacity:0,y:16});gsap.set('#final',{opacity:0});
+ gsap.set('#notif',{opacity:0,y:-110});gsap.set('#chat',{opacity:0,y:20});gsap.set('.bub',{opacity:0,y:14,scale:.92});gsap.set('.msgs',{y:0});
+ gsap.set('#title,#hint',{opacity:1});gsap.set('#hid',{opacity:1});gsap.set('#name',{opacity:0,scale:.8});
+ gsap.set('#night',{opacity:.55});gsap.set('#warm',{opacity:0});gsap.set('#lampG',{opacity:0});gsap.set('#motes',{opacity:0});
+ gsap.set('#wall',{fill:'#17213f'});gsap.set('#floor',{fill:'#10172e'});gsap.set('.rug',{fill:'#222d5a'});gsap.set('.blanket',{fill:'#2c3a73'});
+ gsap.set('.hood',{fill:'#3b4c86'});gsap.set('.hoodS',{stroke:'#3b4c86'});
+ gsap.set('#mouthS',{opacity:1});gsap.set('#mouthH',{opacity:0});gsap.set('#blush',{opacity:0});
+ gsap.set('#glow',{opacity:0});gsap.set('#thumb',{opacity:0});gsap.set('#phoneScreen',{fill:'#070a16'});
+ PH.x=590;PH.y=395;PH.r=84;PH.sh=0;setPhone();gsap.set('#arm',{rotation:0,svgOrigin:'545 310'});
+ gsap.set('#head',{rotation:-16,svgOrigin:'522 292'});gsap.set('#days',{opacity:0});gsap.set('.fl',{opacity:0,y:40});
+ sky();
+
+ const K=P?[[0,470,300,1.05],[8,500,300,1.15],[22,510,300,1.35],[36,485,295,1.55],[50,480,300,1.5],[66,475,300,1.2],[70,230,270,1.1],[76,500,300,1.1],[82,430,300,.85],[100,420,310,.8]]
+          :[[0,400,300,1],[8,430,300,1.05],[22,470,295,1.15],[36,480,290,1.28],[50,478,295,1.3],[66,455,300,1.15],[70,300,260,1],[76,520,300,1.1],[82,400,290,1],[100,400,300,.95]];
+ C.x=K[0][1];C.y=K[0][2];C.z=K[0][3];applyCam();
+
+ tl=gsap.timeline({defaults:{ease:'none'}});
+ for(let i=1;i<K.length;i++)tl.to(C,{x:K[i][1],y:K[i][2],z:K[i][3],duration:K[i][0]-K[i-1][0],ease:'sine.inOut',onUpdate:applyCam},K[i-1][0]);
+
+ // abertura
+ tl.to('#title,#hint',{opacity:0,duration:5},1);
+ // cena 1 — o silêncio
+ const cap=(s,a,b)=>tl.to(s,{opacity:1,y:0,duration:2},a).to(s,{opacity:0,y:-14,duration:2},b);
+ cap('#c1',9,19.5);
+ // cena 2 — a notificação
+ tl.to(PH,{sh:4,duration:.35,repeat:9,yoyo:true,ease:'sine.inOut',onUpdate:setPhone},23);
+ tl.to('#glow',{opacity:1,duration:1},23).to('#phoneScreen',{fill:'#dbe9ff',duration:1},23);
+ tl.to('#night',{opacity:.42,duration:3},23);
+ tl.to('#notif',{opacity:1,y:0,duration:2,ease:'back.out(1.4)'},25);
+ tl.to('#hid',{opacity:0,duration:.8},31).to('#name',{opacity:1,scale:1,duration:1.2,ease:'back.out(2)'},31.3);
+ tl.to('#notif',{opacity:0,y:-90,duration:2},35.5);
+ // cena 3 — o começo
+ tl.to('#arm',{rotation:-33,svgOrigin:'545 310',duration:2},37);
+ tl.to(B,{r:88,duration:4.5,ease:'power1.inOut',onUpdate:follow},39);
+ tl.to('#thumb',{opacity:1,duration:.6},39.4);
+ tl.to(PH,{r:-8,duration:4.5,ease:'power1.inOut',onUpdate:setPhone},39);
+ tl.to('#head',{rotation:-5,duration:4},39);
+ tl.to('#chat',{opacity:1,y:0,duration:2},41);
+ const bs=$$('.bub');
+ [42,43.8,45.6,47.4].forEach((t,i)=>tl.to(bs[i],{opacity:1,y:0,scale:1,duration:1},t));
+ cap('#c3',38,48.5);
+ // cena 4 — novas cores
+ tl.to('#night',{opacity:0,duration:10},50).to('#warm',{opacity:.2,duration:10},50);
+ tl.to('#wall',{fill:'#c98a5e',duration:10},50).to('#floor',{fill:'#7e5238',duration:10},50);
+ tl.to('.rug',{fill:'#a9533c',duration:10},50).to('.blanket',{fill:'#d2704f',duration:10},50);
+ tl.to('.hood',{fill:'#e2784f',duration:9},50).to('.hoodS',{stroke:'#e2784f',duration:9},50);
+ tl.to('#lampG',{opacity:.85,duration:6},55).to('#motes',{opacity:1,duration:5},56);
+ tl.to('#mouthS',{opacity:0,duration:2},54).to('#mouthH',{opacity:1,duration:2},54).to('#blush',{opacity:.6,duration:3},55);
+ tl.to('#head',{rotation:0,duration:5},50);
+ tl.to(B,{r:100,duration:6,onUpdate:follow},50);
+ tl.to(O,{a:.5,duration:14,onUpdate:sky},50);
+ cap('#c4',52,64.5);
+ // cena 5 — uma amizade de verdade
+ tl.to(O,{a:.5+4*PI,duration:16,onUpdate:sky},66);
+ tl.to('#days',{opacity:1,duration:1.5},66).to(D,{n:365,duration:15,onUpdate:()=>{$('#dnum').textContent=Math.round(D.n)}},66).to('#days',{opacity:0,duration:1.5},80.5);
+ $$('.fl').forEach((f,i)=>{const t=67+i*1.5;tl.to(f,{y:-260,duration:5},t).to(f,{opacity:1,duration:1},t).to(f,{opacity:0,duration:1.5},t+3.5)});
+ const box=$('.box'),msgs=$('.msgs'),over=Math.max(0,msgs.scrollHeight-box.clientHeight);
+ [69,71,73,75].forEach((t,i)=>tl.to(bs[i+4],{opacity:1,y:0,scale:1,duration:1},t));
+ tl.to('.msgs',{y:-over,duration:8},69);
+ cap('#c5',68,80.5);
+ // cena 6 — a homenagem
+ tl.to('#chat',{opacity:0,duration:2},81.5);
+ tl.to('#final',{opacity:1,duration:3},82);
+ tl.to(O,{a:.5+4*PI+2.2,duration:10,onUpdate:sky},82);
+ [84,86,88,90,92,94.5,97].forEach((t,i)=>tl.to($$('.ln')[i],{opacity:1,y:0,duration:1.6},t));
+ tl.to({},{duration:.01},100);
+
+ st=ScrollTrigger.create({trigger:'#story',start:'top top',end:'bottom bottom',scrub:RM?true:1,animation:tl,onUpdate:s=>{
+  const p=s.progress*100;$('#prog').style.transform=`scaleX(${s.progress})`;
+  let i=0;SCENES.forEach((t,j)=>{if(p>=t)i=j});$$('#dots button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  setMood(p<50?0:p<82?1:2);
+ }});
+}
+
+/* ---------- navegação por cenas ---------- */
+const NAMES=['Abertura','O silêncio','A notificação','O começo','Novas cores','Uma amizade de verdade','A homenagem'];
+SCENES.forEach((t,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',NAMES[i]);b.title=NAMES[i];
+ b.onclick=()=>{const y=st.start+(t+.4)/100*(st.end-st.start);scrollTo({top:y,behavior:RM?'auto':'smooth'})};$('#dots').appendChild(b)});
+
+/* ---------- música ambiente (Web Audio, sem arquivos) ---------- */
+let ac,lp,mg,pads=[],tmr,music=false,mood=0;
+const CH=[[110,164.81,220,261.63,329.63],[130.81,196,261.63,329.63,392],[87.31,130.81,174.61,220,261.63]];
+function setMood(m){if(m===mood)return;mood=m;if(ac&&pads.length)pads.forEach((o,i)=>o.frequency.setTargetAtTime(CH[m][i],ac.currentTime,1.8))}
+function pluck(){if(!music||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.type='triangle';o.frequency.value=CH[mood][Math.floor(Math.random()*5)]*2;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.exponentialRampToValueAtTime(.0008,t+3.2);
+ o.connect(g);g.connect(lp);o.start(t);o.stop(t+3.3)}
+function startMusic(){
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(!pads.length){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;mg=ac.createGain();mg.gain.value=0;lp.connect(mg);mg.connect(ac.destination);
+  CH[mood].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(lp);o.start();pads.push(o)})}
+ mg.gain.setTargetAtTime(.9,ac.currentTime,1.2);music=true;clearInterval(tmr);tmr=setInterval(pluck,2200);pluck();
+}
+function stopMusic(){music=false;clearInterval(tmr);if(mg)mg.gain.setTargetAtTime(0,ac.currentTime,.4)}
+$('#music').onclick=function(){const on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);this.textContent=on?'♪ música ligada':'♪ música desligada';on?startMusic():stopMusic()};
+document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():music&&ac.resume()});
+
+/* ---------- início ---------- */
+build();
+document.fonts&&document.fonts.ready.then(()=>{build();ScrollTrigger.refresh()});
+let wasP=innerHeight>innerWidth,rt;
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const p=innerHeight>innerWidth;if(p!==wasP){wasP=p;build()}},250)});
+})();
+</script>
+</body>
+</html>
